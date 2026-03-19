@@ -106,5 +106,41 @@
     "headline": "Analysis: How Iran's threat turned Dubai's financial district into a ghost town",
     "body": "In the space of twelve hours, a single statement from an Iranian military commander triggered a cascade of corporate actions that effectively shut down one of the world's fastest-growing financial hubs. The speed of the response reveals both the efficiency of modern crisis communication systems and the fragility of confidence in geopolitically exposed financial centers. Analysts say the episode will accelerate discussions about operational redundancy and the geographic diversification of critical financial infrastructure.",
     "parent_event_id": "evt-010"
+  },
+  {
+    "id": "evt-013",
+    "timestamp": "2026-03-17T22:30:00Z",
+    "event_type": "government_advisory",
+    "source": "reuters",
+    "headline": "Iran foreign ministry says IRGC commander's remarks were misrepresented",
+    "body": "Iran's Ministry of Foreign Affairs issued a clarification late Tuesday stating that an IRGC commander's earlier comments regarding Gulf financial targets were taken out of context and do not reflect official policy. A spokesperson said the remarks were intended as a hypothetical deterrence statement, not an operational threat. The clarification appeared to ease some immediate concern among financial institutions in Dubai, though regional security services maintained elevated alert levels pending further assessment.",
+    "parent_event_id": "evt-001"
+  },
+  {
+    "id": "evt-014",
+    "timestamp": "2026-03-18T07:00:00Z",
+    "event_type": "news_report",
+    "source": "bloomberg",
+    "headline": "UAE security forces confirm no credible imminent threat; DIFC to reopen normally",
+    "body": "UAE national security authorities issued a statement confirming that threat assessments have been reviewed and no credible imminent danger to financial infrastructure has been identified. The Dubai International Financial Centre Authority announced it would rescind the management-approval access restriction effective at 9:00 AM local time. Banks including Goldman Sachs and Citi were reviewing their remote work directives, with several expected to announce phased returns. Markets in Asia opened higher on the news.",
+    "parent_event_id": "evt-013"
+  },
+  {
+    "id": "evt-015",
+    "timestamp": "2026-03-18T09:00:00Z",
+    "event_type": "corporate_directive",
+    "source": "internal_memo",
+    "headline": "Goldman Sachs lifts Dubai WFH order; staff may return to DIFC offices",
+    "body": "Goldman Sachs has lifted its work-from-home directive for Dubai, effective Wednesday morning, following confirmation from UAE authorities that the security situation has stabilized. Staff have been told they may return to the DIFC office at their discretion. The firm said it would continue to monitor the situation and could reinstate remote work guidelines if conditions change. Market confidence partially recovered in early London trading, with GS shares recovering approximately 1.2% of the prior session's decline.",
+    "parent_event_id": "evt-014"
+  },
+  {
+    "id": "evt-016",
+    "timestamp": "2026-03-18T11:00:00Z",
+    "event_type": "news_report",
+    "source": "financial_times",
+    "headline": "Gulf crisis recedes: bank stocks recover as de-escalation signals multiply",
+    "body": "Bank shares with Middle East exposure staged a partial recovery Wednesday after a combination of diplomatic signals from Tehran and reassurances from UAE authorities reduced the perceived threat level. Goldman Sachs gained 1.4%, Citigroup rose 0.9%, and HSBC recovered 0.7% in London morning trading. Analysts noted that the swift de-escalation highlighted both the effectiveness and the volatility risk of modern crisis communication protocols. The U.S. State Department said it was reviewing the UAE travel advisory level.",
+    "parent_event_id": "evt-014"
   }
 ]

@@ -1,14 +1,59 @@
 """
 Configuration for Crisis Communication Analyzer.
 Edit these values to connect live data sources or adjust scoring behavior.
+Threat keywords are loaded from keywords.yaml — edit that file to tune the NLP.
 """
 
+import logging
+import logging.config
 from pathlib import Path
+
+import yaml
 
 # ── Paths ──────────────────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).parent
 DATA_DIR = PROJECT_ROOT / "data"
 CACHE_DIR = PROJECT_ROOT / ".cache"
+LOGS_DIR = PROJECT_ROOT / "logs"
+
+# ── Logging ────────────────────────────────────────────────────────────
+LOGS_DIR.mkdir(exist_ok=True)
+
+LOGGING_CONFIG = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "detailed": {
+            "format": "%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
+            "datefmt": "%Y-%m-%dT%H:%M:%S",
+        },
+        "simple": {
+            "format": "%(levelname)-8s  %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "level": "WARNING",
+            "formatter": "simple",
+            "stream": "ext://sys.stderr",
+        },
+        "file": {
+            "class": "logging.FileHandler",
+            "level": "DEBUG",
+            "formatter": "detailed",
+            "filename": str(LOGS_DIR / "crisis_analyzer.log"),
+            "mode": "a",
+            "encoding": "utf-8",
+        },
+    },
+    "root": {
+        "level": "DEBUG",
+        "handlers": ["console", "file"],
+    },
+}
+
+logging.config.dictConfig(LOGGING_CONFIG)
 
 # ── Ingestion Sources ──────────────────────────────────────────────────
 RSS_FEEDS = [
@@ -31,22 +76,37 @@ SEVERITY_WEIGHTS = {
     "source_credibility": 0.10,
 }
 
-# Keyword tiers: higher tier = higher threat signal
-THREAT_KEYWORDS = {
-    "tier_3_critical": [
-        "strike", "attack", "missile", "bomb", "evacuate", "imminent",
-        "war", "invasion", "nuclear", "chemical", "biological",
-    ],
-    "tier_2_elevated": [
-        "threat", "sanctions", "military", "deploy", "mobilize",
-        "closure", "shutdown", "shelter", "work from home", "wfh",
-        "suspend operations", "travel ban", "no-fly zone",
-    ],
-    "tier_1_watch": [
-        "tensions", "advisory", "warning", "caution", "monitor",
-        "escalation", "rhetoric", "posturing", "drills", "exercises",
-    ],
-}
+# Threat keywords — loaded from keywords.yaml for easy editing
+def _load_keywords() -> dict:
+    kw_path = PROJECT_ROOT / "keywords.yaml"
+    if kw_path.exists():
+        with open(kw_path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        # Ensure all three tiers exist
+        return {
+            "tier_3_critical": data.get("tier_3_critical", []),
+            "tier_2_elevated": data.get("tier_2_elevated", []),
+            "tier_1_watch": data.get("tier_1_watch", []),
+        }
+    # Fallback hard-coded defaults if YAML is missing
+    logging.getLogger(__name__).warning("keywords.yaml not found; using built-in defaults")
+    return {
+        "tier_3_critical": [
+            "strike", "attack", "missile", "bomb", "evacuate", "imminent",
+            "war", "invasion", "nuclear", "chemical", "biological",
+        ],
+        "tier_2_elevated": [
+            "threat", "sanctions", "military", "deploy", "mobilize",
+            "closure", "shutdown", "shelter", "work from home", "wfh",
+            "suspend operations", "travel ban", "no-fly zone",
+        ],
+        "tier_1_watch": [
+            "tensions", "advisory", "warning", "caution", "monitor",
+            "escalation", "rhetoric", "posturing", "drills", "exercises",
+        ],
+    }
+
+THREAT_KEYWORDS = _load_keywords()
 
 # Entity gravity: how much weight a named entity adds to severity
 ENTITY_GRAVITY = {
@@ -77,8 +137,10 @@ MARKET_SYMBOLS = {
 
 CORRELATION_LAG_HOURS = [0, 1, 4, 8, 24, 48]  # lag windows to test
 
+# Minimum data points required for correlation to be considered valid
+CORRELATION_MIN_POINTS = 3
+
 # ── Temporal Urgency ───────────────────────────────────────────────────
-# Keywords that signal time pressure
 URGENCY_MARKERS = [
     "immediately", "now", "today", "tonight", "within hours",
     "effective immediately", "until further notice", "as of",

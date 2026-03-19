@@ -6,23 +6,32 @@ Analyze how corporate crisis communications propagate through
 financial markets using NLP severity scoring and market correlation.
 
 Usage:
-    python main.py                    # Full pipeline
-    python main.py --mode ingest      # Ingest only
-    python main.py --mode analyze     # NLP analysis only
-    python main.py --mode correlate   # Market correlation only
-    python main.py --mode visualize   # Visualization only (requires prior run)
+    python main.py                           # Full pipeline
+    python main.py --mode ingest             # Ingest only
+    python main.py --mode analyze            # NLP analysis only
+    python main.py --mode correlate          # Market correlation only
+    python main.py --mode visualize          # Visualization only
+    python main.py --output json             # Export results to JSON
+    python main.py --output csv              # Export results to CSV
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import csv
 import json
+import logging
 import sys
 from pathlib import Path
 
 from rich.console import Console
+from rich.panel import Panel
 
+# Logging is configured by importing config (sets up handlers)
+import config  # noqa: F401 — side-effect import for logging setup
+
+logger = logging.getLogger(__name__)
 console = Console()
 
 
@@ -54,6 +63,18 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Skip terminal charts",
     )
+    parser.add_argument(
+        "--output",
+        choices=["json", "csv"],
+        default=None,
+        help="Export analysis results to a file (json or csv)",
+    )
+    parser.add_argument(
+        "--output-path",
+        type=Path,
+        default=None,
+        help="Path for exported results (defaults to crisis_analysis.{json|csv})",
+    )
     return parser.parse_args()
 
 
@@ -71,6 +92,7 @@ async def run_ingest():
             f"[bold]{evt.event_type.value:25s}[/bold]  {evt.headline[:60]}"
         )
 
+    logger.info("Ingestion complete: %d events loaded", len(events))
     return events
 
 
@@ -90,12 +112,13 @@ def run_analyze(events):
             f"entities={len(evt.entities)}  {evt.headline[:50]}"
         )
 
-    # Propagation summary
-    chains = get_propagation_summary(events)
+    chains, edges = get_propagation_summary(events)
     console.print(f"\n  Propagation chains found: [bold]{len(chains)}[/bold]")
     for root_id, chain in chains.items():
-        console.print(f"    Root [{root_id}] → {len(chain)} events in chain")
+        console.print(f"    Root [{root_id}] → {len(chain)} event(s) in chain")
+    console.print(f"  Propagation edges computed: [bold]{len(edges)}[/bold]")
 
+    logger.info("Analysis complete: %d events, %d propagation edges", len(events), len(edges))
     return events
 
 
@@ -112,6 +135,9 @@ def run_correlate(events, symbol=None):
     symbols = [symbol] if symbol else None
     corr_df = run_correlation_sweep(events, market_df, symbols=symbols)
     summary = generate_impact_summary(events, market_df)
+
+    significant = corr_df[corr_df.get("is_significant", False) == True] if "is_significant" in corr_df.columns else corr_df
+    console.print(f"  Significant correlations (p<0.05): [bold]{len(significant)}[/bold]")
 
     return corr_df, summary, market_df
 
@@ -131,24 +157,16 @@ def run_visualize(events, corr_df=None, summary=None, market_df=None, symbol=Non
 
     console.print("\n[bold cyan]═══ STAGE 4: VISUALIZATION ═══[/bold cyan]\n")
 
-    # Timeline
     print_timeline(events)
-
-    # Severity breakdown
     print_severity_table(events)
-
-    # Propagation tree
     print_propagation_tree(events)
 
-    # Impact summary
     if summary:
         print_impact_summary(summary)
 
-    # Correlation table
     if corr_df is not None:
         print_correlation_table(corr_df)
 
-    # Terminal charts
     if not no_charts:
         plot_severity_over_time(events)
         if market_df is not None:
@@ -156,8 +174,78 @@ def run_visualize(events, corr_df=None, summary=None, market_df=None, symbol=Non
             plot_market_impact(market_df, target_sym)
 
 
+def export_results(
+    events,
+    corr_df=None,
+    summary=None,
+    output_format: str = "json",
+    output_path: Path | None = None,
+) -> Path:
+    """Export analysis results to JSON or CSV."""
+    output_path = output_path or Path(f"crisis_analysis.{output_format}")
+
+    if output_format == "json":
+        data = {
+            "events": [
+                {
+                    "id": e.id,
+                    "timestamp": e.timestamp.isoformat(),
+                    "event_type": e.event_type.value,
+                    "source": e.source,
+                    "headline": e.headline,
+                    "severity": e.severity.overall if e.severity else None,
+                    "level": e.severity.level.value if e.severity else None,
+                    "keyword_density": e.severity.keyword_density if e.severity else None,
+                    "entity_gravity": e.severity.entity_gravity if e.severity else None,
+                    "sentiment_polarity": e.severity.sentiment_polarity if e.severity else None,
+                    "temporal_urgency": e.severity.temporal_urgency if e.severity else None,
+                    "source_credibility": e.severity.source_credibility if e.severity else None,
+                    "entities": [{"name": ent.name, "type": ent.entity_type, "gravity": ent.gravity} for ent in e.entities],
+                    "parent_event_id": e.parent_event_id,
+                }
+                for e in events
+            ],
+            "correlations": corr_df.to_dict(orient="records") if corr_df is not None else None,
+            "summary": summary,
+        }
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, default=str)
+
+    elif output_format == "csv":
+        fieldnames = [
+            "id", "timestamp", "event_type", "source", "headline",
+            "severity", "level", "keyword_density", "entity_gravity",
+            "sentiment_polarity", "temporal_urgency", "source_credibility",
+            "parent_event_id",
+        ]
+        with open(output_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            for e in events:
+                s = e.severity
+                writer.writerow({
+                    "id": e.id,
+                    "timestamp": e.timestamp.isoformat(),
+                    "event_type": e.event_type.value,
+                    "source": e.source,
+                    "headline": e.headline,
+                    "severity": s.overall if s else "",
+                    "level": s.level.value if s else "",
+                    "keyword_density": s.keyword_density if s else "",
+                    "entity_gravity": s.entity_gravity if s else "",
+                    "sentiment_polarity": s.sentiment_polarity if s else "",
+                    "temporal_urgency": s.temporal_urgency if s else "",
+                    "source_credibility": s.source_credibility if s else "",
+                    "parent_event_id": e.parent_event_id or "",
+                })
+
+    logger.info("Exported results to %s", output_path)
+    return output_path
+
+
 async def main():
     args = parse_args()
+    logger.info("Pipeline starting in mode=%s", args.mode)
 
     console.print(Panel.fit(
         "[bold red]CRISIS COMMUNICATION ANALYZER[/bold red]\n"
@@ -168,7 +256,6 @@ async def main():
     if args.mode in ("full", "ingest"):
         events = await run_ingest()
     else:
-        # Need events for other modes
         from ingestion import load_sample_data
         events = await load_sample_data()
 
@@ -188,9 +275,19 @@ async def main():
             symbol=args.symbol, no_charts=args.no_charts,
         )
 
+    if args.output:
+        out_path = export_results(
+            events,
+            corr_df=corr_df,
+            summary=summary,
+            output_format=args.output,
+            output_path=args.output_path,
+        )
+        console.print(f"\n[bold green]✓ Results exported to {out_path}[/bold green]")
+
     console.print("\n[bold green]✓ Pipeline complete.[/bold green]\n")
+    logger.info("Pipeline complete")
 
 
 if __name__ == "__main__":
-    from rich.panel import Panel
     asyncio.run(main())
