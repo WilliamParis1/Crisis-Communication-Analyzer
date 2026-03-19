@@ -1,0 +1,57 @@
+# Crisis Communication Analyzer — Threat Keyword Tiers
+# Edit this file to tune the NLP severity scoring without touching code.
+# Higher tier = stronger threat signal.
+
+tier_3_critical:
+  - strike
+  - attack
+  - missile
+  - bomb
+  - evacuate
+  - imminent
+  - war
+  - invasion
+  - nuclear
+  - chemical
+  - biological
+  - explosion
+  - hostage
+  - assassination
+  - detonation
+  - casualty
+
+tier_2_elevated:
+  - threat
+  - sanctions
+  - military
+  - deploy
+  - mobilize
+  - closure
+  - shutdown
+  - shelter
+  - work from home
+  - wfh
+  - suspend operations
+  - travel ban
+  - no-fly zone
+  - blockade
+  - embargo
+  - contingency
+  - evacuation order
+  - restricted access
+
+tier_1_watch:
+  - tensions
+  - advisory
+  - warning
+  - caution
+  - monitor
+  - escalation
+  - rhetoric
+  - posturing
+  - drills
+  - exercises
+  - concern
+  - uncertainty
+  - elevated risk
+  - precautionary
