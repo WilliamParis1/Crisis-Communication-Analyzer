@@ -1,0 +1,110 @@
+[
+  {
+    "id": "evt-001",
+    "timestamp": "2026-03-17T06:30:00Z",
+    "event_type": "military_action",
+    "source": "reuters",
+    "headline": "Iran IRGC commander warns of strikes on financial targets in Gulf states",
+    "body": "A senior commander of Iran's Islamic Revolutionary Guard Corps issued a statement warning that financial infrastructure in Gulf states could become targets if regional tensions continue to escalate. The commander specifically referenced Dubai's international financial center as a symbol of Western economic influence in the region. The statement was broadcast on Iranian state television and shared widely on Telegram channels affiliated with the IRGC.",
+    "parent_event_id": null
+  },
+  {
+    "id": "evt-002",
+    "timestamp": "2026-03-17T08:15:00Z",
+    "event_type": "news_report",
+    "source": "bloomberg",
+    "headline": "Gulf financial hubs on alert after Iranian military threats",
+    "body": "Financial centers across the Persian Gulf are reviewing security protocols after threats from Iran's military leadership targeting economic infrastructure. The Dubai International Financial Centre, home to hundreds of global banks and financial firms, has not issued an evacuation order but is closely monitoring the situation. Sources familiar with the matter say contingency planning is underway at multiple institutions.",
+    "parent_event_id": "evt-001"
+  },
+  {
+    "id": "evt-003",
+    "timestamp": "2026-03-17T09:45:00Z",
+    "event_type": "corporate_directive",
+    "source": "internal_memo",
+    "headline": "Goldman Sachs orders Dubai staff to work from home effective immediately",
+    "body": "Goldman Sachs has instructed all employees at its Dubai office to work from home until further notice, citing security concerns related to regional geopolitical tensions. The directive was issued by the firm's global head of security and applies to all staff in the UAE. Employees have been told to avoid the DIFC area and to remain contactable during business hours. Trading operations will continue remotely with enhanced cybersecurity protocols.",
+    "parent_event_id": "evt-001"
+  },
+  {
+    "id": "evt-004",
+    "timestamp": "2026-03-17T10:00:00Z",
+    "event_type": "corporate_directive",
+    "source": "internal_memo",
+    "headline": "Citi activates Middle East business continuity plan",
+    "body": "Citigroup has activated its business continuity plan for Middle East operations, directing staff across Dubai, Abu Dhabi, and Bahrain to work remotely. The bank's regional CEO communicated the decision in an all-hands email, stating the firm is taking a precautionary stance given credible threat reporting. Client-facing meetings have been moved to virtual formats and all non-essential travel to the region has been suspended.",
+    "parent_event_id": "evt-001"
+  },
+  {
+    "id": "evt-005",
+    "timestamp": "2026-03-17T10:30:00Z",
+    "event_type": "government_advisory",
+    "source": "difc_authority",
+    "headline": "DIFC issues advisory: office access requires management approval",
+    "body": "The Dubai International Financial Centre Authority has issued a security advisory to all registered entities. While the DIFC has not been evacuated, firms have been instructed to implement approval-based access controls for office attendance. Employees should seek written permission from their management before commuting to DIFC offices. The advisory cites a heightened security environment and promises updates as the situation develops. Security presence in the district has been visibly increased.",
+    "parent_event_id": "evt-002"
+  },
+  {
+    "id": "evt-006",
+    "timestamp": "2026-03-17T11:00:00Z",
+    "event_type": "news_report",
+    "source": "financial_times",
+    "headline": "Bank stocks slide as Middle East threat disrupts Gulf operations",
+    "body": "Shares of major Western banks with significant Middle East exposure fell sharply in early London trading. Goldman Sachs dropped 2.3%, Citigroup fell 1.8%, and HSBC declined 1.5% after reports that multiple firms had ordered staff in Dubai to work from home amid Iranian military threats. The selloff extended to Gulf-focused ETFs. Analysts noted that while direct revenue exposure is limited, the signal effect of banks activating contingency plans is weighing on broader risk sentiment.",
+    "parent_event_id": "evt-003"
+  },
+  {
+    "id": "evt-007",
+    "timestamp": "2026-03-17T12:30:00Z",
+    "event_type": "corporate_directive",
+    "source": "internal_memo",
+    "headline": "HSBC and Standard Chartered restrict Middle East office access",
+    "body": "HSBC and Standard Chartered have joined Goldman Sachs and Citi in restricting physical office access across the Middle East. HSBC's directive covers Dubai, Riyadh, and Doha offices. Standard Chartered has additionally suspended all inbound travel to the UAE for the next 72 hours. Both banks are operating under enhanced cybersecurity protocols with additional monitoring of remote access points.",
+    "parent_event_id": "evt-005"
+  },
+  {
+    "id": "evt-008",
+    "timestamp": "2026-03-17T14:00:00Z",
+    "event_type": "market_signal",
+    "source": "market_data",
+    "headline": "VIX spikes 18% as Gulf crisis fears spread to broader markets",
+    "body": "The CBOE Volatility Index surged 18% to 24.6 as the Iran-Gulf crisis narrative widened beyond regional concerns. Oil futures jumped 4.2% on supply disruption fears. Gold hit a session high as investors rotated into safe havens. Credit default swap spreads on UAE sovereign debt widened by 15 basis points. The moves accelerated after reports that the U.S. State Department had updated its travel advisory for the UAE to Level 3.",
+    "parent_event_id": "evt-006"
+  },
+  {
+    "id": "evt-009",
+    "timestamp": "2026-03-17T15:30:00Z",
+    "event_type": "government_advisory",
+    "source": "us_state_dept",
+    "headline": "U.S. State Department raises UAE travel advisory to Level 3",
+    "body": "The U.S. Department of State has elevated its travel advisory for the United Arab Emirates to Level 3: Reconsider Travel. The advisory cites credible threats to civilian and commercial infrastructure in the Gulf region. American citizens in the UAE are urged to review personal security plans and enroll in the Smart Traveler Enrollment Program. The embassy in Abu Dhabi has implemented reduced staffing.",
+    "parent_event_id": "evt-001"
+  },
+  {
+    "id": "evt-010",
+    "timestamp": "2026-03-17T17:00:00Z",
+    "event_type": "social_media",
+    "source": "twitter",
+    "headline": "Viral posts show empty DIFC towers and deserted Dubai Marina offices",
+    "body": "Images circulating on social media show largely empty office towers in the DIFC and Dubai Marina financial districts. Posts from employees at multiple banks confirm remote work orders. The hashtag #DubaiEvacuation trended despite no official evacuation order, amplifying fear and confusion. Several posts appear to originate from unverified accounts and may be exaggerating the scale of the office closures.",
+    "parent_event_id": "evt-005"
+  },
+  {
+    "id": "evt-011",
+    "timestamp": "2026-03-17T19:00:00Z",
+    "event_type": "corporate_directive",
+    "source": "internal_memo",
+    "headline": "JPMorgan extends WFH order to all EMEA offices as precaution",
+    "body": "JPMorgan Chase has expanded its work-from-home directive beyond the Middle East, asking all EMEA-based employees to work remotely for the remainder of the week. The decision reflects concern about potential secondary threats and a desire to maintain operational resilience. The firm's chief operating officer described it as a precautionary measure rather than a response to a specific intelligence assessment.",
+    "parent_event_id": "evt-007"
+  },
+  {
+    "id": "evt-012",
+    "timestamp": "2026-03-17T21:00:00Z",
+    "event_type": "news_report",
+    "source": "bbc",
+    "headline": "Analysis: How Iran's threat turned Dubai's financial district into a ghost town",
+    "body": "In the space of twelve hours, a single statement from an Iranian military commander triggered a cascade of corporate actions that effectively shut down one of the world's fastest-growing financial hubs. The speed of the response reveals both the efficiency of modern crisis communication systems and the fragility of confidence in geopolitically exposed financial centers. Analysts say the episode will accelerate discussions about operational redundancy and the geographic diversification of critical financial infrastructure.",
+    "parent_event_id": "evt-010"
+  }
+]
